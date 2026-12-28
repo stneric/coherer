@@ -5,7 +5,7 @@
 # This is a longrun on purpose: a oneshot would block the startup while the
 # model downloads, and the container could not stop when the server fails.
 
-until echo '{"type":"describe"}' | nc -w 2 localhost 10300 2>/dev/null | grep -q crispasr; do
+until echo '{"type":"describe"}' | nc -w 2 localhost 10300 2>/dev/null | grep -q Coherer; do
     sleep 1
 done
 

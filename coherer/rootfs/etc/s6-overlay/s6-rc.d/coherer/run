@@ -2,6 +2,7 @@
 # vim: ft=bash
 # shellcheck shell=bash
 # Downloads the model on first start, then runs CrispASR as a Wyoming server.
+# Clients connect to the proxy service, which forwards to port 10301.
 
 readonly OPTIONS=/data/options.json
 readonly HF=https://huggingface.co/cstr
@@ -67,7 +68,7 @@ fi
 
 args=(
     --server --host 127.0.0.1 --port 8080
-    --wyoming-port 10300
+    --wyoming-port 10301
     -m "${path}"
     -l "${language}"
     -t "${threads}"

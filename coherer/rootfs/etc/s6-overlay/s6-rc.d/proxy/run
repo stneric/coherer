@@ -1,0 +1,6 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# Accepts Wyoming connections and passes them on to CrispASR.
+
+exec s6-setuidgid nobody python3 -I /usr/local/bin/wyoming-proxy

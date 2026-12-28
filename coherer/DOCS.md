@@ -4,7 +4,7 @@
 
 1. Choose your language under **Configuration** and start the app. The first start downloads the model, which can take a few minutes. The log shows `Announced to Home Assistant` when it is ready.
 2. Go to **Settings > Devices & services** and confirm the discovered **Wyoming Protocol** integration.
-3. Go to **Settings > Voice assistants**, open your assistant and choose **crispasr** as speech-to-text.
+3. Go to **Settings > Voice assistants**, open your assistant and choose **Coherer** as speech-to-text.
 
 If nothing is discovered, add the **Wyoming Protocol** integration by hand. Use the hostname shown on the app's info page and port `10300`.
 

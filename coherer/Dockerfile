@@ -16,6 +16,7 @@ RUN apt-get update \
         jq \
         libstdc++6 \
         netcat-traditional \
+        python3 \
     && rm -rf /var/lib/apt/lists/*
 
 # CrispASR release packages, checked against pinned checksums. amd64 gets a
@@ -40,7 +41,7 @@ RUN install_crispasr() { \
 COPY rootfs /
 
 HEALTHCHECK --start-period=30m --start-interval=5s --interval=30s \
-    CMD echo '{"type":"describe"}' | nc -w 2 localhost 10300 | grep -q crispasr || exit 1
+    CMD echo '{"type":"describe"}' | nc -w 2 localhost 10300 | grep -q Coherer || exit 1
 
 LABEL \
     org.opencontainers.image.title="Home Assistant App: Coherer" \

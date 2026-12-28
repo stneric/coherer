@@ -17,7 +17,7 @@ Supported languages: Arabic, Chinese, Dutch, English, French, German, Greek, Ita
 1. Click the button above, or add `https://github.com/stneric/coherer` as a repository in the app store.
 2. Install **Coherer**, choose your language under **Configuration** and start it. The first start downloads the model (500 MB).
 3. Go to **Settings > Devices & services** and confirm the discovered **Wyoming Protocol** integration.
-4. Go to **Settings > Voice assistants**, open your assistant and choose **crispasr** as speech-to-text.
+4. Go to **Settings > Voice assistants**, open your assistant and choose **Coherer** as speech-to-text.
 
 You need Home Assistant OS on a 64-bit system (`aarch64` or `amd64`). The [documentation](coherer/DOCS.md) explains every option.
 
