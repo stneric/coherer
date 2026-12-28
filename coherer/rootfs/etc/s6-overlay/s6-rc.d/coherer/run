@@ -1,0 +1,85 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# Downloads the model on first start, then runs CrispASR as a Wyoming server.
+
+readonly OPTIONS=/data/options.json
+readonly HF=https://huggingface.co/cstr
+
+option() { jq -r --arg key "$1" --arg default "$2" '.[$key] // $default' "${OPTIONS}"; }
+
+language=$(option language en)
+model=$(option model nano)
+mode=$(option transcript_mode clean)
+boost=$(option hotwords_boost 2)
+hotwords=$(jq -r '[(.hotwords // [])[] | select(. != "")] | join(",")' "${OPTIONS}")
+
+cores=$(nproc)
+threads=$(option threads "$((cores < 4 ? cores : 4))")
+
+case "${model}" in
+    nano)
+        file=cohere-transcribe-2-nano-q8_0.gguf
+        url="${HF}/cohere-transcribe-2.0-nano-GGUF/resolve/e6ea048e799a67d0d41085ccb48d72f34a6aaecb/${file}"
+        sha256=190d17c4cc5eb57cea55d4b8dae41ec1c033c6f7e8a7bd1efcd526d0cc4e9037
+        size="500 MB"
+        ;;
+    full)
+        file=cohere-transcribe-2-q8_0.gguf
+        url="${HF}/cohere-transcribe-2.0-GGUF/resolve/22225efed010d41d55c7b6e188111088fab07be4/${file}"
+        sha256=4f9e7fa9b5af1f4f993d6984f2218ffa38502a8578dc821f99aecefbea561820
+        size="2.3 GB"
+        ;;
+    *)
+        bashio::exit.nok "Unknown model: ${model}"
+        ;;
+esac
+
+path="/data/${file}"
+if [[ ! -s "${path}" ]]; then
+    bashio::log.info "Downloading the ${model} model (${size}). This happens only once."
+    # -C - resumes an interrupted download. If the server refuses to resume
+    # (22, 33 or 36), start over.
+    download() { curl -fL --no-progress-meter --retry 5 -C - -o "${path}.part" "${url}"; }
+    rc=0
+    download || rc=$?
+    if [[ "${rc}" -eq 22 || "${rc}" -eq 33 || "${rc}" -eq 36 ]]; then
+        rm -f "${path}.part"
+        rc=0
+        download || rc=$?
+    fi
+    if [[ "${rc}" -ne 0 ]]; then
+        bashio::exit.nok "The model download failed. Check the internet connection and the free disk space, then start the app again."
+    fi
+    if ! echo "${sha256}  ${path}.part" | sha256sum -c --status -; then
+        rm -f "${path}.part"
+        bashio::exit.nok "The downloaded model is damaged and was deleted. Start the app again."
+    fi
+    mv "${path}.part" "${path}"
+    chmod 644 "${path}"
+fi
+
+bin=/opt/crispasr
+if [[ "$(uname -m)" == x86_64 ]] && ! grep -qw avx2 /proc/cpuinfo; then
+    bashio::log.warning "This CPU has no AVX2, so recognition is slower. In a virtual machine, set the CPU type to 'host'."
+    bin=/opt/crispasr-legacy
+fi
+
+args=(
+    --server --host 127.0.0.1 --port 8080
+    --wyoming-port 10300
+    -m "${path}"
+    -l "${language}"
+    -t "${threads}"
+    --transcript-mode "${mode}"
+)
+if [[ -n "${hotwords}" ]]; then
+    args+=(--hotwords "${hotwords}" --hotwords-boost "${boost}")
+fi
+
+bashio::log.info "Starting: model=${model} language=${language} threads=${threads} mode=${mode} hotwords=[${hotwords}] boost=${boost}"
+cd /tmp || exit 1
+export HOME=/tmp
+# CrispASR logs one "repack" line per tensor at start; keep those out of the log.
+exec s6-setuidgid nobody "${bin}/crispasr" "${args[@]}" \
+    2> >(grep --line-buffered -v '^repack:' >&2)

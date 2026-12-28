@@ -1,0 +1,17 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# Stops the container when the server exits, so Home Assistant sees the failure.
+# $1 is the exit code (256 if killed by a signal), $2 the signal number.
+
+readonly result=/run/s6-linux-init-container-results/exitcode
+
+code="${1}"
+if [[ "${code}" -eq 256 ]]; then
+    code=$((128 + ${2}))
+fi
+
+if [[ "${code}" -ne 0 && "$(<"${result}")" -eq 0 ]]; then
+    echo "${code}" > "${result}"
+fi
+exec /run/s6/basedir/bin/halt

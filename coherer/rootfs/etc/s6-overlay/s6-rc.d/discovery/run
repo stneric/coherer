@@ -1,0 +1,19 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# Announces the server to Home Assistant once it accepts connections.
+# This is a longrun on purpose: a oneshot would block the startup while the
+# model downloads, and the container could not stop when the server fails.
+
+until echo '{"type":"describe"}' | nc -w 2 localhost 10300 2>/dev/null | grep -q crispasr; do
+    sleep 1
+done
+
+config=$(bashio::var.json uri "tcp://$(hostname):10300")
+if bashio::discovery "wyoming" "${config}" > /dev/null; then
+    bashio::log.info "Announced to Home Assistant. Add it under Settings > Devices & services."
+else
+    bashio::log.warning "Automatic discovery failed. Add the Wyoming Protocol integration by hand: host $(hostname), port 10300."
+fi
+
+exec sleep infinity

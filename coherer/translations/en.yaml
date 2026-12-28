@@ -1,0 +1,28 @@
+configuration:
+  language:
+    name: Language
+    description: The language you speak. Your voice assistant must use the same one.
+  model:
+    name: Model
+    description: >-
+      "nano" (500 MB) suits a Raspberry Pi 5 and most other systems. "full"
+      (2.3 GB) makes fewer mistakes but is several times slower.
+  hotwords:
+    name: Hotwords
+    description: >-
+      Words the recognition should prefer, such as room and device names or
+      "timer". One entry per word or phrase.
+  hotwords_boost:
+    name: Hotword strength
+    description: >-
+      Default is 2. Raise it if hotwords are still misheard, lower it if they
+      show up when nobody said them.
+  transcript_mode:
+    name: Transcript mode
+    description: >-
+      "clean" (default) drops fillers and repetitions, "verbatim" keeps them.
+  threads:
+    name: CPU threads
+    description: Default is 4, or fewer if the system has fewer cores.
+network:
+  10300/tcp: Wyoming protocol. Not needed for Home Assistant itself, and it has no password.

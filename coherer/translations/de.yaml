@@ -1,0 +1,30 @@
+configuration:
+  language:
+    name: Sprache
+    description: Die Sprache, die du sprichst. Dein Sprachassistent muss dieselbe verwenden.
+  model:
+    name: Modell
+    description: >-
+      "nano" (500 MB) passt für einen Raspberry Pi 5 und die meisten anderen
+      Systeme. "full" (2,3 GB) macht weniger Fehler, ist aber um ein Mehrfaches
+      langsamer.
+  hotwords:
+    name: Hotwords
+    description: >-
+      Wörter, die die Erkennung bevorzugen soll, zum Beispiel Raum- und
+      Gerätenamen oder "Timer". Ein Eintrag pro Wort oder Ausdruck.
+  hotwords_boost:
+    name: Stärke der Hotwords
+    description: >-
+      Standard ist 2. Erhöhen, wenn Hotwords weiter falsch verstanden werden.
+      Senken, wenn sie auftauchen, obwohl sie niemand gesagt hat.
+  transcript_mode:
+    name: Textmodus
+    description: >-
+      "clean" (Standard) lässt Füllwörter und Wiederholungen weg, "verbatim"
+      behält sie.
+  threads:
+    name: CPU-Threads
+    description: Standard ist 4, bei weniger Kernen entsprechend weniger.
+network:
+  10300/tcp: Wyoming-Protokoll. Für Home Assistant selbst nicht nötig, und ohne Passwort.
