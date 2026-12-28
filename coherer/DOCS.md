@@ -13,7 +13,7 @@ If nothing is discovered, add the **Wyoming Protocol** integration by hand. Use 
 | Option | Default | Meaning |
 | --- | --- | --- |
 | Language | `en` | The language you speak. It must match your voice assistant. |
-| Model | `nano` | `nano` (500 MB) or `full` (2.3 GB). `full` makes fewer mistakes but is several times slower and has not been tested on a Raspberry Pi. |
+| Model | `nano` | `nano` (500 MB) or `full` (2.3 GB). `full` makes fewer mistakes but needs more computing time. It also runs on a Raspberry Pi 5, where short voice commands felt about as fast as with `nano`. |
 | Hotwords | empty | Words the recognition should prefer, one entry per word or phrase. |
 | Hotword strength | `2` | Raise it if hotwords are still misheard. Lower it if they show up when nobody said them. |
 | Transcript mode | `clean` | `clean` drops fillers and repetitions, `verbatim` keeps them. |
