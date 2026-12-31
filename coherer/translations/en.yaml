@@ -24,5 +24,10 @@ configuration:
   threads:
     name: CPU threads
     description: Default is 4, or fewer if the system has fewer cores.
+  debug:
+    name: Debug output
+    description: >-
+      Writes every recognized text to the app log. Off by default, because the
+      log then contains what you said.
 network:
   10300/tcp: Wyoming protocol. Not needed for Home Assistant itself, and it has no password.

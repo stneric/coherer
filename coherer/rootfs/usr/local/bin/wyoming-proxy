@@ -3,14 +3,18 @@
 
 CrispASR always introduces itself as "crispasr". Home Assistant uses that name
 for the speech-to-text entity, so the reply to "describe" is rewritten here.
-All other events pass through unchanged.
+All other events pass through unchanged. With --debug, every recognized text is
+written to the log.
 """
 
 import asyncio
 import json
+import sys
+import time
 
 LISTEN = ("0.0.0.0", 10300)
 BACKEND = ("127.0.0.1", 10301)
+DEBUG = "--debug" in sys.argv[1:]
 
 
 async def read_event(reader):
@@ -24,10 +28,17 @@ async def read_event(reader):
     return header, data, payload
 
 
+def event_data(event):
+    """Return the event data, which can be in the header, after it, or both."""
+    header, data, _ = event
+    return {**(header.get("data") or {}), **(json.loads(data) if data else {})}
+
+
 def rename(event):
     """Set the service name in an "info" event."""
-    header, data, payload = event
-    info = {**(header.pop("data", None) or {}), **(json.loads(data) if data else {})}
+    header, _, payload = event
+    info = event_data(event)
+    header.pop("data", None)
     for service in info.get("asr", []):
         service["name"] = "Coherer"
         service["description"] = "Local speech-to-text with Cohere Transcribe 2"
@@ -36,10 +47,18 @@ def rename(event):
     return header, data, payload
 
 
-async def forward(reader, writer, change_info=False):
+def log_transcript(event):
+    """Log the recognized text, quoted so that an empty result is visible."""
+    text = json.dumps(event_data(event).get("text", ""), ensure_ascii=False)
+    print(f"[{time.strftime('%H:%M:%S')}] DEBUG: Recognized: {text}", file=sys.stderr, flush=True)
+
+
+async def forward(reader, writer, from_backend=False):
     while (event := await read_event(reader)) is not None:
-        if change_info and event[0].get("type") == "info":
+        if from_backend and event[0].get("type") == "info":
             event = rename(event)
+        elif from_backend and DEBUG and event[0].get("type") == "transcript":
+            log_transcript(event)
         header, data, payload = event
         writer.write(json.dumps(header).encode() + b"\n" + data + payload)
         await writer.drain()

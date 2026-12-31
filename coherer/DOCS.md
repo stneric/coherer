@@ -18,8 +18,9 @@ If nothing is discovered, add the **Wyoming Protocol** integration by hand. Use 
 | Hotword strength | `2` | Raise it if hotwords are still misheard. Lower it if they show up when nobody said them. |
 | Transcript mode | `clean` | `clean` drops fillers and repetitions, `verbatim` keeps them. |
 | CPU threads | `4` | Fewer if the system has fewer cores. |
+| Debug output | off | Writes every recognized text to the app log, so you can see what the model understood. |
 
-The last three are hidden until you turn on **Show unused optional configuration options**.
+The last four are hidden until you turn on **Show unused optional configuration options**.
 
 After changing the language, reload the Wyoming Protocol integration so that Home Assistant offers the new language.
 
@@ -31,4 +32,4 @@ After changing the language, reload the Wyoming Protocol integration so that Hom
 
 ## Problems
 
-Please open an issue at <https://github.com/stneric/coherer/issues> and include the app log. The log contains what you said to your assistant, so remove anything private first.
+Please open an issue at <https://github.com/stneric/coherer/issues> and include the app log. With **Debug output** on, the log contains what you said to your assistant, so remove anything private first.

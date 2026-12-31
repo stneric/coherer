@@ -1,6 +1,6 @@
 # https://developers.home-assistant.io/docs/apps/configuration/
 name: Coherer
-version: "1.0.1"
+version: "1.1.0"
 slug: coherer
 description: Local speech-to-text with Cohere Transcribe 2, fast enough for a Raspberry Pi 5
 url: https://github.com/stneric/coherer
@@ -28,3 +28,4 @@ schema:
   hotwords_boost: float(0,10)?
   transcript_mode: list(clean|verbatim)?
   threads: int(1,64)?
+  debug: bool?

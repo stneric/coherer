@@ -82,5 +82,6 @@ bashio::log.info "Starting: model=${model} language=${language} threads=${thread
 cd /tmp || exit 1
 export HOME=/tmp
 # CrispASR logs one "repack" line per tensor at start; keep those out of the log.
+# It also always announces TTS, which the Cohere models cannot do.
 exec s6-setuidgid nobody "${bin}/crispasr" "${args[@]}" \
-    2> >(grep --line-buffered -v '^repack:' >&2)
+    2> >(sed -u -e '/^repack:/d' -e 's/Assist STT+TTS/Assist STT/' >&2)

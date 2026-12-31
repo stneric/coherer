@@ -26,5 +26,10 @@ configuration:
   threads:
     name: CPU-Threads
     description: Standard ist 4, bei weniger Kernen entsprechend weniger.
+  debug:
+    name: Debug-Ausgabe
+    description: >-
+      Schreibt jeden erkannten Text ins App-Log. Standardmäßig aus, weil im Log
+      dann steht, was du gesagt hast.
 network:
   10300/tcp: Wyoming-Protokoll. Für Home Assistant selbst nicht nötig, und ohne Passwort.

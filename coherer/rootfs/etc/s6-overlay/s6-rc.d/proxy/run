@@ -3,4 +3,9 @@
 # shellcheck shell=bash
 # Accepts Wyoming connections and passes them on to CrispASR.
 
-exec s6-setuidgid nobody python3 -I /usr/local/bin/wyoming-proxy
+args=()
+if [[ "$(jq -r '.debug // false' /data/options.json)" == true ]]; then
+    args+=(--debug)
+fi
+
+exec s6-setuidgid nobody python3 -I /usr/local/bin/wyoming-proxy "${args[@]}"
